@@ -409,7 +409,7 @@ export function renderHome(lang, assets) {
   const hero = site.acceptingClients ? t.hero : {
     kicker: 'pelotrum · Windows / Android / Web',
     title: ru ? 'Приложения для <span class="mark">каждого</span> дня' : 'Apps for <span class="mark">everyday</span> life',
-    sub: ru ? 'Личные проекты участников Pelotrum: школьное расписание, дневник тренировок и календарь.' : 'Personal projects by Pelotrum members: a school timetable, a workout log and a calendar.'
+    sub: ru ? 'Личные проекты участников Pelotrum' : 'Personal projects by Pelotrum members'
   };
   const meta = site.acceptingClients ? t.meta : { title: ru ? 'Pelotrum · Личные проекты' : 'Pelotrum · Personal projects', description: hero.sub };
   // Лента дублируется: анимация сдвигает её ровно на половину, и шов цикла не виден.
