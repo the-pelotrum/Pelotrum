@@ -18,6 +18,24 @@
   });
 
   var burger = $('#burger');
+  var copy = $('#copyEmail');
+  if (copy) {
+    var feedback = $('[role="status"]');
+    var timer;
+    copy.addEventListener('click', async function () {
+      var address = copy.querySelector('span');
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(address.textContent);
+        feedback.textContent = feedback.dataset.success;
+        timer = setTimeout(function () { feedback.textContent = ''; }, 2500);
+      } catch (e) {
+        window.getSelection().selectAllChildren(address);
+        feedback.textContent = feedback.dataset.error;
+      }
+    });
+  }
+  if (!burger) return;
   var nav = $('#nav');
   function setMenu(open) {
     document.body.classList.toggle('menu-open', open);

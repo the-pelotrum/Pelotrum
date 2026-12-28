@@ -1,4 +1,4 @@
-import { site } from './content.mjs';
+import { site, projects } from './content.mjs';
 
 // Ссылки абсолютные от BASE: GitHub Pages отдаёт 404.html на любой глубине вложенности,
 // относительные пути там бы сломались.
@@ -58,10 +58,10 @@ ${Object.entries(LANGS).map(([l, p]) => `<link rel="alternate" hreflang="${l}" h
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${site.url}og-${lang}.png">
+${site.acceptingClients ? `<meta property="og:image" content="${site.url}og-${lang}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png">
 ${verification()}${themeScript}
@@ -76,6 +76,7 @@ ${fonts.map((f) => `<link rel="preload" href="${BASE}${assets.fonts[f]}" as="fon
 function header(lang, t, path = '') {
   const other = lang === 'ru' ? 'en' : 'ru';
   const home = BASE + LANGS[lang];
+  const links = site.acceptingClients ? ['work', 'services', 'process', site.showBlog && 'blog', 'about', 'faq', 'contact'] : ['work', 'contact'];
   return `<header class="header">
   <div class="container header__inner">
     <a href="${home}" class="logo" aria-label="${site.name}">
@@ -83,14 +84,14 @@ function header(lang, t, path = '') {
       <span class="logo__word">${site.name}</span>
     </a>
     <nav class="nav" id="nav" aria-label="${esc(t.a11y.menu)}">
-      ${['work', 'services', 'process', site.showBlog && 'blog', 'about', 'faq', 'contact'].filter(Boolean).map((k) => `<a href="${home}#${k}">${t.nav[k]}</a>`).join('\n      ')}
+      ${links.filter(Boolean).map((k) => `<a href="${home}#${k}">${t.nav[k]}</a>`).join('\n      ')}
     </nav>
     <div class="header__tools">
       <a class="tool lang-toggle" href="${BASE + LANGS[other] + path}" hreflang="${other}" lang="${other}" aria-label="${esc(t.a11y.lang)}">
         <span data-lang="ru">RU</span><span data-lang="en">EN</span>
       </a>
       <button class="tool theme-toggle" id="themeToggle" type="button" aria-label="${esc(t.a11y.theme)}">${icons.sun}${icons.moon}</button>
-      <a href="${home}#contact" class="btn btn--acc btn--sm header__cta">${t.nav.cta}</a>
+      ${site.acceptingClients ? `<a href="${home}#contact" class="btn btn--acc btn--sm header__cta">${t.nav.cta}</a>` : `<a href="${site.github}" class="btn btn--acc btn--sm header__cta" target="_blank" rel="noopener">${icons.gh} GitHub</a>`}
       <button class="tool burger" id="burger" type="button" aria-label="${esc(t.a11y.menu)}" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
@@ -362,14 +363,61 @@ function homeSections(t) {
   return sections.filter(Boolean);
 }
 
+function portfolio(lang, t) {
+  const ru = lang === 'ru';
+  return `<section class="section" id="work">
+    <div class="container">
+      <div class="section__head">
+        ${kicker('01', t.nav.work)}
+        <h2 class="section__title">${ru ? 'Личные проекты' : 'Personal projects'}</h2>
+      </div>
+      <div class="grid grid--work">
+        ${projects.map((w, i) => `<article class="card work">
+          <div class="work__cover work__cover--${i}" aria-hidden="true"><span class="work__glyph">${w.glyph}</span></div>
+          <div class="work__body">
+            <div class="work__meta"><span class="tag">${w.tag}</span></div>
+            <h3 class="work__title">${w.title}</h3>
+            <p class="work__desc">${w[lang]}</p>
+            <div class="work__links">
+              <a class="link-arrow" href="${w.url}" target="_blank" rel="noopener">${ru ? 'Сайт' : 'Website'}</a>
+              <a class="link-arrow" href="${site.github}/${w.repo}" target="_blank" rel="noopener">${w.repo.endsWith('.web') ? (ru ? 'Код сайта' : 'Site source') : 'GitHub'}</a>
+            </div>
+          </div>
+        </article>`).join('\n')}
+      </div>
+    </div>
+  </section>
+  <section class="section" id="contact">
+    <div class="container"><div class="cta-box">
+      ${kicker('02', t.nav.contact)}
+      <h2 class="cta-box__title">${ru ? 'Связаться с нами' : 'Get in touch'}</h2>
+      <div class="cta-box__links">
+      <a class="btn btn--acc" href="${site.github}" target="_blank" rel="noopener">${icons.gh} GitHub</a>
+      <button class="btn btn--ghost" id="copyEmail" type="button" aria-label="${ru ? 'Скопировать адрес' : 'Copy email'}: ${site.email}">
+      <span>${site.email}</span>
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>
+      </button>
+      </div>
+      <p role="status" data-success="${ru ? 'Адрес скопирован' : 'Email copied'}" data-error="${ru ? 'Скопируйте выделенный адрес вручную' : 'Copy the selected address manually'}"></p>
+    </div></div>
+  </section>`;
+}
+
 export function renderHome(lang, assets) {
   const t = assets.content[lang];
+  const ru = lang === 'ru';
+  const hero = site.acceptingClients ? t.hero : {
+    kicker: 'pelotrum · Windows / Android / Web',
+    title: ru ? 'Приложения для <span class="mark">каждого</span> дня' : 'Apps for <span class="mark">everyday</span> life',
+    sub: ru ? 'Личные проекты участников Pelotrum: школьное расписание, дневник тренировок и календарь.' : 'Personal projects by Pelotrum members: a school timetable, a workout log and a calendar.'
+  };
+  const meta = site.acceptingClients ? t.meta : { title: ru ? 'Pelotrum · Личные проекты' : 'Pelotrum · Personal projects', description: hero.sub };
   // Лента дублируется: анимация сдвигает её ровно на половину, и шов цикла не виден.
-  const ticker = t.ticker.map((x) => `<span>${x}</span><i>✦</i>`).join('');
+  const ticker = (site.acceptingClients ? t.ticker : projects.flatMap(w => [w.title, w.tag])).map((x) => `<span>${x}</span><i>✦</i>`).join('');
 
   return `<!doctype html>
 <html lang="${lang}">
-${head({ lang, t, assets, title: t.meta.title, description: t.meta.description })}
+${head({ lang, t, assets, title: meta.title, description: meta.description })}
 <body id="top">
 <a class="skip" href="#main">${t.a11y.skip}</a>
 ${header(lang, t)}
@@ -378,16 +426,16 @@ ${header(lang, t)}
   <section class="hero">
     <div class="container hero__inner">
       <div class="hero__text">
-        <p class="kicker">${t.hero.kicker}</p>
-        <h1 class="hero__title">${t.hero.title}</h1>
-        <p class="hero__sub">${t.hero.sub}</p>
+        <p class="kicker">${hero.kicker}</p>
+        <h1 class="hero__title">${hero.title}</h1>
+        <p class="hero__sub">${hero.sub}</p>
         <div class="hero__ctas">
-          <a href="#contact" class="btn btn--acc">${t.hero.cta1}</a>
-          <a href="#work" class="btn btn--ghost">${t.hero.cta2}</a>
+          <a href="#${site.acceptingClients ? 'contact' : 'work'}" class="btn btn--acc">${site.acceptingClients ? hero.cta1 : t.hero.cta2}</a>
+          <a href="#${site.acceptingClients ? 'work' : 'contact'}" class="btn btn--ghost">${site.acceptingClients ? hero.cta2 : t.nav.contact}</a>
         </div>
-        <ul class="facts">
+        ${site.acceptingClients ? `<ul class="facts">
           ${t.hero.facts.map(([v, l]) => `<li><b>${v}</b><span>${l}</span></li>`).join('\n          ')}
-        </ul>
+        </ul>` : ''}
       </div>
       ${heroMark()}
     </div>
@@ -395,11 +443,11 @@ ${header(lang, t)}
 
   <div class="ticker" aria-hidden="true"><div class="ticker__track">${ticker}${ticker}</div></div>
 
-  ${homeSections(t).map((render, i) => render(String(i + 1).padStart(2, '0'), i % 2 === 1)).join('\n\n  ')}
+  ${site.acceptingClients ? homeSections(t).map((render, i) => render(String(i + 1).padStart(2, '0'), i % 2 === 1)).join('\n\n  ') : portfolio(lang, t)}
 </main>
 
 ${footer(lang, t)}
-${jsonScript('application/ld+json', '', jsonLd(lang, t))}
+${site.acceptingClients ? jsonScript('application/ld+json', '', jsonLd(lang, t)) : ''}
 </body>
 </html>
 `;
@@ -436,6 +484,7 @@ ${footer(lang, t)}
 }
 
 export function render404(assets) {
+
   const t = assets.content.ru;
   const e = assets.content.en;
   return `<!doctype html>

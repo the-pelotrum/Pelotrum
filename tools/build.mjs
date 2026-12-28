@@ -72,7 +72,10 @@ for (const slug of legalSlugs) {
 }
 write('404.html', tidy(render404(assets)));
 
-for (const f of readdirSync(src('static'))) copyFileSync(src('static', f), join(OUT, f));
+for (const f of readdirSync(src('static'))) {
+  if (!site.acceptingClients && f.startsWith('og-')) continue;
+  copyFileSync(src('static', f), join(OUT, f));
+}
 
 const langs = [['ru', ''], ['en', 'en/']];
 const pages = ['', ...legalSlugs.map((slug) => slug + '/')];
@@ -100,7 +103,7 @@ write('robots.txt', [
 
 const plain = (s) => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const ru = content.ru;
-write('llms.txt', `# ${site.name}
+write('llms.txt', site.acceptingClients ? `# ${site.name}
 
 > ${plain(ru.meta.description)}
 
@@ -121,7 +124,12 @@ ${ru.services.items.map((s) => `- ${s.name} — ${plain(s.price)}, ${s.term}: ${
 
 ## Контакты
 
-${site.acceptingClients ? `- Telegram: https://t.me/${site.telegram}\n` : ''}- GitHub: ${site.github}
+- Telegram: https://t.me/${site.telegram}
+- GitHub: ${site.github}
+` : `# ${site.name}
+
+- GitHub: ${site.github}
+- Email: ${site.email}
 `);
 
 // Без .nojekyll GitHub Pages прогоняет сайт через Jekyll, а тот пропускает файлы с «_» в начале.
