@@ -413,7 +413,8 @@ export function renderHome(lang, assets) {
   };
   const meta = site.acceptingClients ? t.meta : { title: ru ? 'Pelotrum · Личные проекты' : 'Pelotrum · Personal projects', description: hero.sub };
   // Лента дублируется: анимация сдвигает её ровно на половину, и шов цикла не виден.
-  const ticker = (site.acceptingClients ? t.ticker : projects.flatMap(w => [w.title, w.tag])).map((x) => `<span>${x}</span><i>✦</i>`).join('');
+  const labels = site.acceptingClients ? t.ticker : ['Timetra', 'Windows', 'etalone', 'Android', 'Web'];
+  const ticker = labels.map((x) => `<span>${x}</span><i>✦</i>`).join('').repeat(site.acceptingClients ? 1 : 4);
 
   return `<!doctype html>
 <html lang="${lang}">
