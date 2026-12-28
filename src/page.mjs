@@ -363,6 +363,12 @@ function homeSections(t) {
   return sections.filter(Boolean);
 }
 
+const projectIcons = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  dumbbell: '<g transform="rotate(-35 12 12)"><path d="M1 12h2m4 0h10m4 0h2"/><rect x="3" y="6" width="4" height="12" rx="1.5"/><rect x="17" y="6" width="4" height="12" rx="1.5"/></g>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/>'
+};
+
 function portfolio(lang, t) {
   const ru = lang === 'ru';
   return `<section class="section" id="work">
@@ -373,7 +379,9 @@ function portfolio(lang, t) {
       </div>
       <div class="grid grid--work">
         ${projects.map((w, i) => `<article class="card work">
-          <div class="work__cover work__cover--${i}" aria-hidden="true"><span class="work__glyph">${w.glyph}</span></div>
+          <div class="work__cover work__cover--${i}" aria-hidden="true">
+            <svg class="work__glyph" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${projectIcons[w.icon]}</svg>
+          </div>
           <div class="work__body">
             <div class="work__meta"><span class="tag">${w.tag}</span></div>
             <h3 class="work__title">${w.title}</h3>
@@ -430,11 +438,11 @@ ${header(lang, t)}
         <p class="kicker">${hero.kicker}</p>
         <h1 class="hero__title">${hero.title}</h1>
         <p class="hero__sub">${hero.sub}</p>
-        <div class="hero__ctas">
-          <a href="#${site.acceptingClients ? 'contact' : 'work'}" class="btn btn--acc">${site.acceptingClients ? hero.cta1 : t.hero.cta2}</a>
-          <a href="#${site.acceptingClients ? 'work' : 'contact'}" class="btn btn--ghost">${site.acceptingClients ? hero.cta2 : t.nav.contact}</a>
+        ${site.acceptingClients ? `<div class="hero__ctas">
+          <a href="#contact" class="btn btn--acc">${hero.cta1}</a>
+          <a href="#work" class="btn btn--ghost">${hero.cta2}</a>
         </div>
-        ${site.acceptingClients ? `<ul class="facts">
+        <ul class="facts">
           ${t.hero.facts.map(([v, l]) => `<li><b>${v}</b><span>${l}</span></li>`).join('\n          ')}
         </ul>` : ''}
       </div>

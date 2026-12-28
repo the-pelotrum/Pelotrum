@@ -45,19 +45,19 @@ const repo = (name) => `${site.github}/${name}`;
 
 export const projects = [
   {
-    title: 'Timetra', tag: 'Windows', glyph: '08:30', repo: 'Timetra',
+    title: 'Timetra', tag: 'Windows', icon: 'clock', repo: 'Timetra',
     url: 'https://the-pelotrum.github.io/timetra.web/',
     ru: 'Школьное расписание на две недели с проверкой накладок и заменами на конкретную дату.',
     en: 'A two-week school timetable with conflict checks and substitutions for specific dates.'
   },
   {
-    title: 'etalone', tag: 'Android', glyph: '3 × 12', repo: 'etalone.web',
+    title: 'etalone', tag: 'Android', icon: 'dumbbell', repo: 'etalone.web',
     url: 'https://the-pelotrum.github.io/etalone.web/',
     ru: 'Дневник силовых тренировок с планами занятий, записью подходов и таймером отдыха.',
     en: 'A strength training log with workout plans, set tracking and a rest timer.'
   },
   {
-    title: 'Pelot Calendar', tag: 'Web', glyph: '31/12', repo: 'pelot-calendar',
+    title: 'Pelot Calendar', tag: 'Web', icon: 'calendar', repo: 'pelot-calendar',
     url: 'https://the-pelotrum.github.io/pelot-calendar/',
     ru: 'Календарь для планирования дел в браузере.',
     en: 'A web calendar for planning your days in the browser.'
